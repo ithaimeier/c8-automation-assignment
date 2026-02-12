@@ -10,29 +10,26 @@ test.describe('Test 7: Contact Form with File Upload [P2]', () => {
     await contactPage.navigate();
     await expect(contactPage.getInTouchHeader).toBeVisible();
 
-    // Step 1 (Negative): Try to submit with only the name field filled
-    await contactPage.nameInput.fill('Test User');
-    await contactPage.submitButton.click();
+    await test.step('Submit with only name filled — should stay on page (HTML5 validation)', async () => {
+      await contactPage.nameInput.fill('Test User');
+      await contactPage.submitButton.click();
+      await expect(contactPage.getInTouchHeader).toBeVisible();
+      await expect(contactPage.successMessage).not.toBeVisible();
+    });
 
-    // Should stay on the contact page — email is required (HTML5 validation)
-    await expect(contactPage.getInTouchHeader).toBeVisible();
-    await expect(contactPage.successMessage).not.toBeVisible();
+    await test.step('Fill all fields, upload file, and submit successfully', async () => {
+      await contactPage.fillForm(
+        'Test User',
+        'testuser@example.com',
+        'Test Subject - Automation',
+        'This is an automated test message to verify the contact form works correctly.'
+      );
 
-    // Step 2 (Positive): Fill all fields and upload a file
-    await contactPage.fillForm(
-      'Test User',
-      'testuser@example.com',
-      'Test Subject - Automation',
-      'This is an automated test message to verify the contact form works correctly.'
-    );
+      const fixturePath = path.resolve('tests/fixtures/sample-upload.txt');
+      await contactPage.uploadFile(fixturePath);
+      await contactPage.submit();
 
-    const fixturePath = path.resolve('tests/fixtures/sample-upload.txt');
-    await contactPage.uploadFile(fixturePath);
-
-    // Submit the form (handles the OK dialog automatically)
-    await contactPage.submit();
-
-    // Verify success message
-    await expect(contactPage.successMessage).toBeVisible();
+      await expect(contactPage.successMessage).toBeVisible();
+    });
   });
 });
