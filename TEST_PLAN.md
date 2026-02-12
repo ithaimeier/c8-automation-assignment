@@ -174,15 +174,15 @@ The site serves Google Ads that overlay page content and interfere with test int
 
 **Description**: Tests that the registration form properly validates input and rejects invalid submissions.
 
-**Test Cases**:
-1. **Duplicate email**: Attempt signup with the global user's already-registered email → "Email Address already exist!" error
-2. **Empty name**: Submit with email only → stays on login page (HTML5 required validation)
-3. **Invalid email format**: Submit with "invalid-email-format" → stays on login page (HTML5 email validation)
-4. **Empty email**: Submit with name only → stays on login page (HTML5 required validation)
+**Steps** (single test, sequential validations):
+1. Empty name — submit with email only → stays on login page (HTML5 required validation)
+2. Empty email — submit with name only → stays on login page (HTML5 required validation)
+3. Invalid email format — submit with "invalid-email-format" → stays on login page (HTML5 email validation)
+4. Duplicate email — attempt signup with the global user's already-registered email → "Email Address already exist!" error
 
 **Assertions**:
-- Server-side duplicate email error is displayed
 - HTML5 validation prevents submission with missing/invalid fields
+- Server-side duplicate email error is displayed
 - User remains on the login page after invalid submissions
 
 ---
@@ -194,16 +194,17 @@ The site serves Google Ads that overlay page content and interfere with test int
 
 **Description**: Tests the contact form submission including file upload, and validates that required fields are enforced.
 
-**Test Cases**:
-1. **Successful submission**: Fill all fields + upload a file → verify success message
-2. **Missing required fields**: Submit with only name → form doesn't submit
+**Steps** (single test, negative before positive):
+1. **(Negative)** Submit with only name field filled → form stays on page, no success message (HTML5 email validation)
+2. **(Positive)** Fill all fields (name, email, subject, message) + upload a file attachment
+3. Submit the form (browser confirmation dialog handled automatically)
+4. Verify success message appears
 
 **Assertions**:
 - "Get In Touch" header is visible
+- HTML5 validation prevents submission with missing required fields
 - Form accepts all field inputs and file attachment
-- Browser dialog (OK to proceed) is handled automatically
 - Success message appears after valid submission
-- Form validates required fields and prevents invalid submission
 
 ---
 
