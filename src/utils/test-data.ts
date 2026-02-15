@@ -49,3 +49,6 @@ export interface UserData {
 }
 
 export const GLOBAL_USER_FILE = '.global-test-user.json';
+
+/** Regex pattern to block ad-related requests that overlay the page and interfere with tests */
+export const AD_BLOCK_PATTERN = /doubleclick\.net|googlesyndication\.com|adservice\.google|googleads/;

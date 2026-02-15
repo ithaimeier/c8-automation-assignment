@@ -24,7 +24,6 @@ test.describe('Test 2: Checkout with Login Gate [P0]', () => {
 
     await test.step('Go to cart and verify 2 items', async () => {
       await homePage.goToCart();
-      await page.waitForLoadState('networkidle');
       await expect(cartPage.cartItems).toHaveCount(2);
     });
 

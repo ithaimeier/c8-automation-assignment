@@ -52,7 +52,7 @@ export class CheckoutPage extends BasePage {
     number: '4111111111111111',
     cvc: '123',
     month: '12',
-    year: '2026',
+    year: String(new Date().getFullYear() + 3),
   }) {
     await this.nameOnCard.fill(cardDetails.name);
     await this.cardNumber.fill(cardDetails.number);

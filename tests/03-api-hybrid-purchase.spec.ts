@@ -1,4 +1,5 @@
 import { test, expect } from './fixtures/test-fixtures';
+import { AD_BLOCK_PATTERN } from '../src/utils/test-data';
 import { ProductsPage } from '../src/pages/ProductsPage';
 import { CartPage } from '../src/pages/CartPage';
 import { CheckoutPage } from '../src/pages/CheckoutPage';
@@ -32,58 +33,57 @@ test.describe('Test 3: API-Authenticated Hybrid Purchase [P0]', () => {
         },
         { email: globalUser.email, password: globalUser.password }
       );
-      await page.waitForLoadState('networkidle');
       await expect(page.getByText('Logged in as')).toBeVisible();
     });
 
     const storageState = await page.context().storageState();
     const authContext = await browser.newContext({ storageState });
-    await authContext.route(
-      /doubleclick\.net|googlesyndication\.com|adservice\.google|googleads/,
-      (route) => route.abort()
-    );
-    const authPage = await authContext.newPage();
 
-    const productsPage = new ProductsPage(authPage);
-    const cartPage = new CartPage(authPage);
-    const checkoutPage = new CheckoutPage(authPage);
+    try {
+      await authContext.route(AD_BLOCK_PATTERN, (route) => route.abort());
+      const authPage = await authContext.newPage();
 
-    await test.step('Navigate to products with injected auth state and add a product', async () => {
-      await productsPage.navigate();
-      await expect(authPage.getByText('Logged in as')).toBeVisible();
-      await productsPage.addProductToCartByIndex(2);
-      await productsPage.clickContinueShopping();
-    });
+      const productsPage = new ProductsPage(authPage);
+      const cartPage = new CartPage(authPage);
+      const checkoutPage = new CheckoutPage(authPage);
 
-    await test.step('Go to cart and verify items', async () => {
-      await cartPage.navigate();
-      const cartCount = await cartPage.getCartItemCount();
-      expect(cartCount).toBeGreaterThanOrEqual(1);
-    });
+      await test.step('Navigate to products with injected auth state and add a product', async () => {
+        await productsPage.navigate();
+        await expect(authPage.getByText('Logged in as')).toBeVisible();
+        await productsPage.addProductToCartByIndex(2);
+        await productsPage.clickContinueShopping();
+      });
 
-    await test.step('Proceed to checkout and verify delivery address', async () => {
-      await cartPage.proceedToCheckout();
-      await expect(checkoutPage.deliveryAddressSection).toBeVisible();
-      const addressText = await checkoutPage.getDeliveryAddressText();
-      expect(addressText).toContain(globalUser.firstName);
-      expect(addressText).toContain(globalUser.lastName);
-    });
+      await test.step('Go to cart and verify items', async () => {
+        await cartPage.navigate();
+        const cartCount = await cartPage.getCartItemCount();
+        expect(cartCount).toBeGreaterThanOrEqual(1);
+      });
 
-    await test.step('Place order, pay, and verify confirmation', async () => {
-      await checkoutPage.placeOrder();
-      await checkoutPage.fillPaymentAndConfirm();
-      await expect(checkoutPage.orderPlacedHeader).toBeVisible();
-    });
+      await test.step('Proceed to checkout and verify delivery address', async () => {
+        await cartPage.proceedToCheckout();
+        await expect(checkoutPage.deliveryAddressSection).toBeVisible();
+        const addressText = await checkoutPage.getDeliveryAddressText();
+        expect(addressText).toContain(globalUser.firstName);
+        expect(addressText).toContain(globalUser.lastName);
+      });
 
-    await test.step('Download invoice and verify filename', async () => {
-      const [download] = await Promise.all([
-        authPage.waitForEvent('download'),
-        checkoutPage.downloadInvoiceLink.click(),
-      ]);
-      expect(download.suggestedFilename()).toContain('invoice');
-      await checkoutPage.continueButton.click();
-    });
+      await test.step('Place order, pay, and verify confirmation', async () => {
+        await checkoutPage.placeOrder();
+        await checkoutPage.fillPaymentAndConfirm();
+        await expect(checkoutPage.orderPlacedHeader).toBeVisible();
+      });
 
-    await authContext.close();
+      await test.step('Download invoice and verify filename', async () => {
+        const [download] = await Promise.all([
+          authPage.waitForEvent('download'),
+          checkoutPage.downloadInvoiceLink.click(),
+        ]);
+        expect(download.suggestedFilename()).toContain('invoice');
+        await checkoutPage.continueButton.click();
+      });
+    } finally {
+      await authContext.close();
+    }
   });
 });

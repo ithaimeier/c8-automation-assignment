@@ -1,5 +1,5 @@
 import { test as base } from '@playwright/test';
-import { UserData, GLOBAL_USER_FILE } from '../../src/utils/test-data';
+import { UserData, GLOBAL_USER_FILE, AD_BLOCK_PATTERN } from '../../src/utils/test-data';
 import * as fs from 'fs';
 import * as path from 'path';
 
@@ -16,10 +16,7 @@ export const test = base.extend<TestFixtures>({
 
   // Block ad iframes and scripts that overlay the page and interfere with tests
   page: async ({ page }, use) => {
-    await page.route(
-      /doubleclick\.net|googlesyndication\.com|adservice\.google|googleads/,
-      (route) => route.abort()
-    );
+    await page.route(AD_BLOCK_PATTERN, (route) => route.abort());
     await use(page);
   },
 });
