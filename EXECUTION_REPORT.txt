@@ -1,0 +1,23 @@
+Execution Report — E2E Automation Framework
+============================================
+Date: 2026-02-15
+Browser: Chromium (Desktop Chrome)
+Workers: 3 (fully parallel)
+
+Global test user created via API (POST /api/createAccount)
+
+Running 7 tests using 3 workers
+
+  ✓  [chromium] › tests/01-registration.spec.ts › Test 1: User Registration - Happy Path [P0] › should register a new user via UI and verify account creation (5.4s)
+  ✓  [chromium] › tests/02-checkout-login-gate.spec.ts › Test 2: Checkout with Login Gate [P0] › should add items, hit checkout gate, login, and complete purchase (9.5s)
+  ✓  [chromium] › tests/03-api-hybrid-purchase.spec.ts › Test 3: API-Authenticated Hybrid Purchase [P0] › should login via API session injection and complete purchase without UI login (9.9s)
+  ✓  [chromium] › tests/04-cart-management.spec.ts › Test 4: Cart State Management [P1] › should manage cart items: add, add same item twice, verify quantities, remove, verify totals (4.0s)
+  ✓  [chromium] › tests/05-search-filter.spec.ts › Test 5: Product Search & Filter Refinement [P1] › should search products, refine by category, and handle no-results search (3.2s)
+  ✓  [chromium] › tests/06-registration-validation.spec.ts › Test 6: Registration Form Validations - Negative Cases [P2] › should validate required fields, email format, and duplicate email on signup (1.2s)
+  ✓  [chromium] › tests/07-contact-form.spec.ts › Test 7: Contact Form with File Upload [P2] › should validate required fields, then submit successfully with file attachment (1.3s)
+
+Global test user cleanup via API (DELETE /api/deleteAccount)
+
+  7 passed (15.5s)
+  0 failed
+  0 skipped
