@@ -8,7 +8,7 @@
 - **Pattern**: Page Object Model (POM)
 - **Environment Management**: dotenv with `.env` files
 - **Parallelism**: 3 workers, fully parallel execution
-- **CI/CD Ready**: Configurable workers and retries for CI environments
+- **CI/CD Ready**: Configurable retries for CI environments (2 retries in CI, 1 locally)
 
 ## Test Infrastructure
 
@@ -18,7 +18,7 @@
 - **Idempotency**: Before creation, a delete is attempted to ensure no stale user exists.
 
 ### Ad Blocking
-The site serves Google Ads that overlay page content and interfere with test interactions. Route-level blocking is applied in the shared test fixture to abort ad-related requests.
+The site serves Google Ads that overlay page content and interfere with test interactions. Route-level blocking is applied in the shared test fixture to abort ad-related requests. Tests that create additional browser contexts (e.g., Test 3) apply the same blocking pattern separately, since new contexts don't inherit the fixture's routes.
 
 ### Parallelism Strategy
 | Test | Mutates State? | Isolation Strategy |
@@ -104,7 +104,7 @@ The site serves Google Ads that overlay page content and interfere with test int
 5. Navigate to products — verify already logged in
 6. Add a product to cart
 7. Proceed to checkout (no login gate)
-8. Verify delivery address matches global user data
+8. Verify delivery address contains the global user's first and last name
 9. Place order, fill payment, confirm
 10. Download invoice and verify filename
 
@@ -113,7 +113,7 @@ The site serves Google Ads that overlay page content and interfere with test int
 - Programmatic login establishes session
 - New context inherits authentication
 - Checkout flows directly (no login gate)
-- Address data matches registered user
+- Delivery address contains registered user's name
 - Invoice download succeeds
 
 ---

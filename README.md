@@ -95,9 +95,9 @@ Configuration via `.env` files (see `.env.example`). `BASE_URL` and `API_URL` ar
 
 ## CI/CD
 
-GitHub Actions workflow included (`.github/workflows/tests.yml`). The Playwright config automatically adjusts for CI:
-- **Workers**: 1 (sequential, for stability)
-- **Retries**: 2 (more tolerance for flakiness)
+GitHub Actions workflow included (`.github/workflows/tests.yml`). The Playwright config adjusts retries for CI:
+- **Workers**: 3 (parallel, same as local)
+- **Retries**: 2 in CI (vs 1 locally, for more tolerance against environmental flakiness)
 - **Artifacts**: HTML report and test results uploaded on every run
 
 ## Environment Variables
@@ -106,4 +106,4 @@ GitHub Actions workflow included (`.github/workflows/tests.yml`). The Playwright
 |----------|---------|-------------|
 | `BASE_URL` | `https://automationexercise.com` | Target application URL |
 | `API_URL` | `https://automationexercise.com/api` | API base URL |
-| `CI` | — | Set automatically in CI; adjusts workers and retries |
+| `CI` | — | Set automatically in CI; adjusts retries |
